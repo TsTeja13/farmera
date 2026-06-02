@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmeasy - Smart Agriculture Hub</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        .app-page { display: none; }
+        .app-page.active { display: block; }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 font-sans min-h-screen pb-24">
+
+    <nav class="bg-emerald-600 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-md mx-auto px-4 py-3 flex justify-between items-center">
+            <h1 class="text-2xl font-bold tracking-wide">🌾 Farmeasy</h1>
+            <button onclick="goToPage('cart')" class="relative bg-emerald-700 p-2 rounded-full text-sm">
+                🛒 <span id="cart-count" class="absolute -top-1 -right-1 bg-amber-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="max-w-md mx-auto p-4">
+
+        <div id="page-home" class="app-page active space-y-5">
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 shadow-sm">
+                <h3 class="text-xs font-bold text-emerald-800 uppercase tracking-wider">🌤️ Live Weather & Farming Advisory</h3>
+                <p class="text-3xl font-extrabold text-emerald-950 mt-1">31°C</p>
+                <p class="text-xs text-stone-600 mt-0.5">Dry climate. Ideal time for natural composting and seed sowing.</p>
+            </div>
+
+            <div class="bg-white border rounded-xl p-4 shadow-sm space-y-3">
+                <h2 class="text-lg font-bold text-stone-800 flex items-center gap-2">📸 Plant Disease Scanner</h2>
+                <p class="text-xs text-stone-500">Upload an image of an unhealthy leaf to identify the disease and find organic remedies instantly.</p>
+                
+                <div class="border-2 border-dashed border-stone-200 rounded-lg p-6 text-center bg-stone-50 cursor-pointer hover:bg-stone-100 transition" onclick="simulateScan()">
+                    <span class="text-3xl block mb-1">📤</span>
+                    <span class="text-xs font-semibold text-stone-600">Click to Select Leaf Photo</span>
+                </div>
+                <div id="scan-result" class="hidden bg-amber-50 border border-amber-200 text-stone-700 p-3 rounded-lg text-xs space-y-1">
+                    <p class="font-bold text-amber-800">⚠️ Detected: Leaf Blast / Fungus</p>
+                    <p><span class="font-semibold">Natural Remedy:</span> Spray 10% homemade sour buttermilk solution or organic neem oil mixed with water twice a week.</p>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <h2 class="text-lg font-bold text-stone-800 flex items-center gap-2">💡 Natural Farming Tips</h2>
+                <div class="bg-white border rounded-xl p-4 shadow-sm space-y-2">
+                    <h3 class="font-bold text-emerald-700 text-sm">💡 Tip #1: Homemade Organic Pest Repellent</h3>
+                    <p class="text-xs text-stone-600 leading-relaxed">Crush 100g of green chillies and 100g of garlic, mix in 1 liter of water overnight. Filter and spray to safely clear out harmful whiteflies.</p>
+                </div>
+                <div class="bg-white border rounded-xl p-4 shadow-sm space-y-2">
+                    <h3 class="font-bold text-emerald-700 text-sm">💡 Tip #2: Soil Nitrogen Boosting</h3>
+                    <p class="text-xs text-stone-600 leading-relaxed">Avoid heavy chemicals. Grow leguminous companion crops like groundnuts alongside main crops to improve root soil health completely free of cost.</p>
+                </div>
+            </div>
+        </div>
+
+
+        <div id="page-market" class="app-page space-y-5">
+            <div class="flex justify-between items-center">
+                <h2 class="text-xl font-bold text-stone-800">🛒 Direct Marketplace</h2>
+                <button onclick="toggleElement('sell-form-modal')" class="bg-emerald-600 text-white px-3 py-1.5 text-xs font-bold rounded-lg shadow">+ Sell My Item</button>
+            </div>
+
+            <div id="sell-form-modal" class="hidden bg-white p-4 border rounded-xl shadow-inner space-y-3">
+                <h3 class="text-sm font-bold text-stone-700">List Your Agricultural Product</h3>
+                <div class="space-y-2 text-xs">
+                    <input type="text" id="prod-name" placeholder="Item Name (e.g., Organic Rice Bags)" class="w-full border p-2 rounded-md focus:outline-emerald-500" />
+                    <input type="text" id="prod-price" placeholder="Price (e.g., ₹1200 / quintal)" class="w-full border p-2 rounded-md focus:outline-emerald-500" />
+                    <button onclick="backendAddProduct()" class="w-full bg-emerald-600 text-white font-bold py-2 rounded-md">Publish to Market</button>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-600">🔥 Exclusive Market Offers</h3>
+                <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-white p-3 rounded-xl shadow-sm flex justify-between items-center">
+                    <div>
+                        <p class="font-extrabold text-sm">Farming Bulk Special! 🎉</p>
+                        <p class="text-[11px] text-amber-50">Get 15% discount on orders above 5 quintals this week.</p>
+                    </div>
+                    <span class="text-2xl">📦</span>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <h3 class="text-sm font-bold text-stone-700">Available Products</h3>
+                <div id="market-items-container" class="space-y-3">
+                    <div class="bg-white p-3 rounded-xl border shadow-sm flex justify-between items-center">
+                        <div>
+                            <h4 class="font-bold text-sm text-stone-800">Fresh Country Tomatoes</h4>
+                            <p class="text-[10px] text-stone-500">Seller: Farmer Srinivasan</p>
+                            <p class="text-emerald-700 font-bold text-xs mt-0.5">₹35 / kg</p>
+                        </div>
+                        <button onclick="backendAddToCart('Fresh Country Tomatoes', 35)" class="bg-stone-800 text-white text-xs px-3 py-1.5 rounded-md font-semibold hover:bg-stone-900">Buy Now</button>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border shadow-sm flex justify-between items-center">
+                        <div>
+                            <h4 class="font-bold text-sm text-stone-800">Pure Organic Vermicompost</h4>
+                            <p class="text-[10px] text-stone-500">Seller: Lakshmi Organic Farms</p>
+                            <p class="text-emerald-700 font-bold text-xs mt-0.5">₹180 / bag</p>
+                        </div>
+                        <button onclick="backendAddToCart('Organic Vermicompost', 180)" class="bg-stone-800 text-white text-xs px-3 py-1.5 rounded-md font-semibold hover:bg-stone-900">Buy Now</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div id="page-chatbot" class="app-page space-y-4">
+            <h2 class="text-xl font-bold text-stone-800">🤖 Krishi AI Assistant</h2>
+            <p class="text-xs text-stone-500">Ask any agricultural question or use the automated Voice Assistant simulator button below to listen to instant expert answers.</p>
+
+            <div class="bg-white rounded-xl border shadow-sm flex flex-col h-[360px]">
+                <div class="p-3 border-b bg-stone-50 flex justify-between items-center">
+                    <span class="font-bold text-xs text-stone-700">💬 Active Session</span>
+                    <button onclick="simulateVoiceResponse()" class="bg-amber-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-full animate-pulse flex items-center gap-1">
+                        🔊 Click to Listen
+                    </button>
+                </div>
+                
+                <div id="chat-box" class="flex-1 p-4 overflow-y-auto space-y-3 text-xs">
+                    <div class="bg-stone-100 text-stone-700 p-2.5 rounded-lg max-w-[85%]">
+                        Namaste! I am your Farmeasy AI system. Type your question or click the voice button to hear the solution out loud.
+                    </div>
+                </div>
+
+                <div class="p-3 border-t flex gap-2">
+                    <input type="text" id="chat-input" placeholder="Type farming question..." class="flex-1 border rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-emerald-500" />
+                    <button onclick="handleSendMessage()" class="bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-bold">Send</button>
+                </div>
+            </div>
+        </div>
+
+
+        <div id="page-seeds" class="app-page space-y-4">
+            <div>
+                <h2 class="text-xl font-bold text-stone-800">🌱 Certified Seed Store</h2>
+                <p class="text-xs text-stone-500">High-yield, government-certified healthy seeds delivered straight to your doorstep.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-white p-3 rounded-xl border shadow-sm flex flex-col justify-between space-y-2">
+                    <div>
+                        <span class="text-2xl">🌾</span>
+                        <h4 class="font-bold text-xs text-stone-800 mt-1">Premium Paddy Seeds (IR64)</h4>
+                        <p class="text-emerald-700 font-extrabold text-xs mt-0.5">₹450 / 10kg</p>
+                        <p class="text-[9px] text-amber-600 font-medium">✨ Delivery within 48 Hours</p>
+                    </div>
+                    <button onclick="backendAddToCart('Paddy Seeds (IR64)', 450)" class="w-full bg-emerald-600 text-white text-[11px] py-1.5 rounded font-bold">Order Seed</button>
+                </div>
+
+                <div class="bg-white p-3 rounded-xl border shadow-sm flex flex-col justify-between space-y-2">
+                    <div>
+                        <span class="text-2xl">🍅</span>
+                        <h4 class="font-bold text-xs text-stone-800 mt-1">Hybrid Tomato Seeds</h4>
+                        <p class="text-emerald-700 font-extrabold text-xs mt-0.5">₹220 / Pack</p>
+                        <p class="text-[9px] text-amber-600 font-medium">✨ Delivery within 48 Hours</p>
+                    </div>
+                    <button onclick="backendAddToCart('Hybrid Tomato Seeds', 220)" class="w-full bg-emerald-600 text-white text-[11px] py-1.5 rounded font-bold">Order Seed</button>
+                </div>
+
+                <div class="bg-white p-3 rounded-xl border shadow-sm flex flex-col justify-between space-y-2">
+                    <div>
+                        <span class="text-2xl">🌶️</span>
+                        <h4 class="font-bold text-xs text-stone-800 mt-1">High-Yield Chilli Seeds</h4>
+                        <p class="text-emerald-700 font-extrabold text-xs mt-0.5">₹180 / Pack</p>
+                        <p class="text-[9px] text-amber-600 font-medium">✨ Delivery within 48 Hours</p>
+                    </div>
+                    <button onclick="backendAddToCart('High-Yield Chilli Seeds', 180)" class="w-full bg-emerald-600 text-white text-[11px] py-1.5 rounded font-bold">Order Seed</button>
+                </div>
+
+                <div class="bg-white p-3 rounded-xl border shadow-sm flex flex-col justify-between space-y-2">
+                    <div>
+                        <span class="text-2xl">🌽</span>
+                        <h4 class="font-bold text-xs text-stone-800 mt-1">Sweet Corn F1 Hybrid</h4>
+                        <p class="text-emerald-700 font-extrabold text-xs mt-0.5">₹310 / Pack</p>
+                        <p class="text-[9px] text-amber-600 font-medium">✨ Delivery within 48 Hours</p>
+                    </div>
+                    <button onclick="backendAddToCart('Sweet Corn F1 Hybrid', 310)" class="w-full bg-emerald-600 text-white text-[11px] py-1.5 rounded font-bold">Order Seed</button>
+                </div>
+            </div>
+        </div>
+
+
+        <div id="page-cart" class="app-page space-y-4">
+            <h2 class="text-xl font-bold text-stone-800">🛍️ Your Booking Cart</h2>
+            
+            <div class="bg-white p-4 rounded-xl border shadow-sm space-y-3">
+                <div id="cart-items-list" class="space-y-2 divide-y divide-stone-100 text-xs text-stone-600">
+                    <p class="text-stone-400 py-2 text-center">Your cart is currently empty.</p>
+                </div>
+                
+                <div class="border-t pt-3 text-xs space-y-1">
+                    <div class="flex justify-between font-medium">
+                        <span>Items Total:</span>
+                        <span id="cart-subtotal">₹0</span>
+                    </div>
+                    <div class="flex justify-between font-medium text-emerald-600">
+                        <span>Door Delivery Fee:</span>
+                        <span>FREE</span>
+                    </div>
+                    <div class="flex justify-between font-bold text-sm text-stone-800 pt-1">
+                        <span>Grand Total:</span>
+                        <span id="cart-grandtotal">₹0</span>
+                    </div>
+                </div>
+
+                <button onclick="checkoutCart()" class="w-full bg-amber-500 text-white font-bold py-2 rounded-lg text-sm shadow hover:bg-amber-600">Confirm Order & Cash on Delivery</button>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="fixed bottom-0 left-0 right-0 bg-white border-t py-2 shadow-lg z-50">
+        <div class="max-w-md mx-auto flex justify-around text-center">
+            <button onclick="goToPage('home')" id="nav-home" class="flex flex-col items-center text-[10px] text-emerald-600 font-bold global-nav-item">
+                <span class="text-xl">🏡</span>Home/Scan
+            </button>
+            <button onclick="goToPage('market')" id="nav-market" class="flex flex-col items-center text-[10px] text-stone-400 global-nav-item">
+                <span class="text-xl">🛒</span>Market
+            </button>
+            <button onclick="goToPage('chatbot')" id="nav-chatbot" class="flex flex-col items-center text-[10px] text-stone-400 global-nav-item">
+                <span class="text-xl">🤖</span>AI Assistant
+            </button>
+            <button onclick="goToPage('seeds')" id="nav-seeds" class="flex flex-col items-center text-[10px] text-stone-400 global-nav-item">
+                <span class="text-xl">🌱</span>Seed Store
+            </button>
+        </div>
+    </footer>
+
+
+    <script>
+        // Data states acting as an instant local browser database
+        let userCart = [];
+
+        // Controller to toggle views safely
+        function goToPage(targetPageId) {
+            document.querySelectorAll('.app-page').forEach(page => page.classList.remove('active'));
+            document.getElementById('page-' + targetPageId).classList.add('active');
+
+            document.querySelectorAll('.global-nav-item').forEach(btn => {
+                btn.classList.remove('text-emerald-600', 'font-bold');
+                btn.classList.add('text-stone-400');
+            });
+            const activeNav = document.getElementById('nav-' + targetPageId);
+            if(activeNav) {
+                activeNav.classList.remove('text-stone-400');
+                activeNav.classList.add('text-emerald-600', 'font-bold');
+            }
+        }
+
+        function toggleElement(id) {
+            const el = document.getElementById(id);
+            el.classList.toggle('hidden');
+        }
+
+        // Page 1 Backend Simulation: Scanning System
+        function simulateScan() {
+            alert("Analyzing crop image layers...");
+            document.getElementById('scan-result').classList.remove('hidden');
+        }
+
+        // Page 2 Backend Logic: Dynamic Selling Upload
+        function backendAddProduct() {
+            const name = document.getElementById('prod-name').value;
+            const price = document.getElementById('prod-price').value;
+
+            if(!name || !price) {
+                alert("Please fill in both fields before publishing.");
+                return;
+            }
+
+            const container = document.getElementById('market-items-container');
+            const newCard = document.createElement('div');
+            newCard.className = "bg-white p-3 rounded-xl border shadow-sm flex justify-between items-center animate-fadeIn";
+            newCard.innerHTML = `
+                <div>
+                    <h4 class="font-bold text-sm text-stone-800">${name}</h4>
+                    <p class="text-[10px] text-stone-500">Seller: You (Self)</p>
+                    <p class="text-emerald-700 font-bold text-xs mt-0.5">${price}</p>
+                </div>
+                <button class="bg-stone-400 text-white text-xs px-3 py-1.5 rounded-md cursor-not-allowed font-semibold" disabled>Your Listing</button>
+            `;
+            container.prepend(newCard);
+            
+            // Clear out fields and hide form input drawer
+            document.getElementById('prod-name').value = "";
+            document.getElementById('prod-price').value = "";
+            toggleElement('sell-form-modal');
+            alert("Successfully uploaded! Your farm product is now visible to custom buyers.");
+        }
+
+        // Page 3 Backend Logic: Autonomous Chat Interactions
+        function handleSendMessage() {
+            const textInput = document.getElementById('chat-input');
+            const chatBox = document.getElementById('chat-box');
+            
+            if(!textInput.value.trim()) return;
+
+            // Append User Question Card
+            const userMsg = document.createElement('div');
+            userMsg.className = "bg-emerald-600 text-white p-2.5 rounded-lg max-w-[85%] ml-auto text-right shadow-sm";
+            userMsg.innerText = textInput.value;
+            chatBox.appendChild(userMsg);
+
+            // Answer back automatically depending on words matched
+            const query = textInput.value.toLowerCase();
+            textInput.value = "";
+            
+            setTimeout(() => {
+                const botMsg = document.createElement('div');
+                botMsg.className = "bg-stone-100 text-stone-700 p-2.5 rounded-lg max-w-[85%] shadow-sm";
+                
+                if (query.includes('seed') || query.includes('plant')) {
+                    botMsg.innerText = "For optimal germination, plant seeds at a depth equal to roughly twice their width, keeping moisture consistent.";
+                } else if (query.includes('pest') || query.includes('disease')) {
+                    botMsg.innerText = "We recommend looking at our 'Leaf Scanner' or applying a natural neem oil or soapy garlic solution to repel crop pests cleanly.";
+                } else {
+                    botMsg.innerText = "That is an excellent farming method question. For standard soils, try natural crop rotations and check water tables before applying fertilizers.";
+                }
+                chatBox.appendChild(botMsg);
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 600);
+        }
+
+        // Page 3 Voice Simulation: text to Speech Backend Interface Integration
+        function simulateVoiceResponse() {
+            const phrase = "Welcome to Farmeasy. For crop leaf spots, use organic neem mixtures. For seed orders, check the seed store menu tab.";
+            alert("🔊 Voice Assistant simulation output:\n\n\"" + phrase + "\"");
+            
+            // Utilizing embedded standard browser sound driver to execute true speech directly!
+            if ('speechSynthesis' in window) {
+                const speech = new SpeechSynthesisUtterance(phrase);
+                speech.lang = 'en-IN';
+                window.speechSynthesis.speak(speech);
+            }
+        }
+
+        // Universal Cart calculation logic (Backend state compiler)
+        function backendAddToCart(itemName, itemPrice) {
+            userCart.push({ name: itemName, price: Number(itemPrice) });
+            document.getElementById('cart-count').innerText = userCart.length;
+            renderCartItems();
+            alert(`${itemName} added directly to your booking cart!`);
+        }
+
+        function renderCartItems() {
+            const listElement = document.getElementById('cart-items-list');
+            const subtotalElement = document.getElementById('cart-subtotal');
+            const totalElement = document.getElementById('cart-grandtotal');
+            
+            if(userCart.length === 0) {
+                listElement.innerHTML = `<p class="text-stone-400 py-2 text-center">Your cart is currently empty.</p>`;
+                subtotalElement.innerText = "₹0";
+                totalElement.innerText = "₹0";
+                return;
+            }
+
+            listElement.innerHTML = "";
+            let costSum = 0;
+            
+            userCart.forEach((item, index) => {
+                costSum += item.price;
+                const row = document.createElement('div');
+                row.className = "flex justify-between items-center py-2";
+                row.innerHTML = `
+                    <div>
+                        <p class="font-semibold text-stone-800">${item.name}</p>
+                        <p class="text-[10px] text-stone-400">Assured Quality Sourcing</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-stone-700">₹${item.price}</span>
+                        <button onclick="removeFromCart(${index})" class="text-rose-500 font-bold px-1 hover:text-rose-700">✕</button>
+                    </div>
+                `;
+                listElement.appendChild(row);
+            });
+
+            subtotalElement.innerText = "₹" + costSum;
+            totalElement.innerText = "₹" + costSum;
+        }
+
+        function removeFromCart(index) {
+            userCart.splice(index, 1);
+            document.getElementById('cart-count').innerText = userCart.length;
+            renderCartItems();
+        }
+
+        function checkoutCart() {
+            if(userCart.length === 0) {
+                alert("Your booking cart is empty. Please add farm marketplace products or certified seeds first.");
+                return;
+            }
+            alert("🎉 Success!\n\nYour Farmeasy order placement has been recorded. Seeds and marketplace items will be packed and brought for direct door delivery within 48 Hours. Payment method: Cash on Delivery.");
+            userCart = [];
+            document.getElementById('cart-count').innerText = "0";
+            renderCartItems();
+            goToPage('home');
+        }
+    </script>
+</body>
+</html>
